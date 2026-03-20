@@ -5,8 +5,8 @@ const nextConfig: NextConfig = {
   images: {
     remotePatterns: [
       {
-        protocol: 'https',
-        hostname: 'cdn.weatherapi.com',
+        protocol: 'http',
+        hostname: 'openweathermap.org',
       },
     ],
   },

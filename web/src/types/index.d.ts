@@ -1,145 +1,112 @@
-export type WeatherResponse = {
-  location: Location
-  current: CurrentWeather
-  forecast: Forecast
-}
-
-export type Location = {
+export type Geocoding = {
   name: string
-  region: string
-  country: string
+  local_names: {
+    [key: string]: string
+  }
   lat: number
   lon: number
-  tz_id: string
-  localtime_epoch: number
-  localtime: string
+  country: string
+  state: string
 }
+
+export type GeocodingResponse = GeocodingResult[]
 
 export type CurrentWeather = {
-  last_updated_epoch: number
-  last_updated: string
-  temp_c: number
-  temp_f: number
-  is_day: number
-  condition: Condition
-  wind_mph: number
-  wind_kph: number
-  wind_degree: number
-  wind_dir: string
-  pressure_mb: number
-  pressure_in: number
-  precip_mm: number
-  precip_in: number
-  humidity: number
-  cloud: number
-  feelslike_c: number
-  feelslike_f: number
-  windchill_c: number
-  windchill_f: number
-  heatindex_c: number
-  heatindex_f: number
-  dewpoint_c: number
-  dewpoint_f: number
-  vis_km: number
-  vis_miles: number
-  uv: number
-  gust_mph: number
-  gust_kph: number
-  short_rad: number
-  diff_rad: number
-  dni: number
-  gti: number
+  coord: Coord
+  weather: Weather[]
+  base: string
+  main: MainWeather
+  visibility: number
+  wind: Wind
+  clouds: Clouds
+  dt: number
+  sys: {
+    country: string
+    sunrise: number
+    sunset: number
+  }
+  timezone: number
+  id: number
+  name: string
+  cod: number
 }
 
-export type Condition = {
-  text: string
+export type WeatherResponse = {
+  cod: string
+  message: number
+  cnt: number
+  list: ForecastItem[]
+  city: City
+}
+
+export type ForecastItem = {
+  dt: number
+  main: MainWeather
+  weather: Weather[]
+  clouds: Clouds
+  wind: Wind
+  visibility: number
+  pop: number
+  sys: Sys
+  dt_txt: string
+}
+
+export type MainWeather = {
+  temp: number
+  feels_like: number
+  temp_min: number
+  temp_max: number
+  pressure: number
+  sea_level: number
+  grnd_level: number
+  humidity: number
+  temp_kf: number
+}
+
+export type Weather = {
+  id: number
+  main: string
+  description: string
   icon: string
-  code: number
 }
 
-export type Forecast = {
-  forecastday: ForecastDay[]
+export type Clouds = {
+  all: number
 }
 
-export type ForecastDay = {
-  date: string
-  date_epoch: number
-  day: Day
-  astro: Astro
-  hour: Hour[]
+export type Wind = {
+  speed: number
+  deg: number
+  gust: number
 }
 
-export type Day = {
-  maxtemp_c: number
-  maxtemp_f: number
-  mintemp_c: number
-  mintemp_f: number
-  avgtemp_c: number
-  avgtemp_f: number
-  maxwind_mph: number
-  maxwind_kph: number
-  totalprecip_mm: number
-  totalprecip_in: number
-  totalsnow_cm: number
-  avgvis_km: number
-  avgvis_miles: number
-  avghumidity: number
-  daily_will_it_rain: number // 0 | 1
-  daily_chance_of_rain: number
-  daily_will_it_snow: number // 0 | 1
-  daily_chance_of_snow: number
-  condition: Condition
-  uv: number
+export type Sys = {
+  pod: 'd' | 'n'
 }
 
-export type Astro = {
-  sunrise: string
-  sunset: string
-  moonrise: string
-  moonset: string
-  moon_phase: string
-  moon_illumination: number
-  is_moon_up: number // 0 | 1
-  is_sun_up: number // 0 | 1
+export type City = {
+  id: number
+  name: string
+  coord: Coord
+  country: string
+  population: number
+  timezone: number
+  sunrise: number
+  sunset: number
 }
 
-export type Hour = {
-  time_epoch: number
-  time: string
-  temp_c: number
-  temp_f: number
-  is_day: number // 0 | 1
-  condition: Condition
-  wind_mph: number
-  wind_kph: number
-  wind_degree: number
-  wind_dir: string
-  pressure_mb: number
-  pressure_in: number
-  precip_mm: number
-  precip_in: number
-  snow_cm: number
-  humidity: number
-  cloud: number
-  feelslike_c: number
-  feelslike_f: number
-  windchill_c: number
-  windchill_f: number
-  heatindex_c: number
-  heatindex_f: number
-  dewpoint_c: number
-  dewpoint_f: number
-  will_it_rain: number // 0 | 1
-  chance_of_rain: number
-  will_it_snow: number // 0 | 1
-  chance_of_snow: number
-  vis_km: number
-  vis_miles: number
-  gust_mph: number
-  gust_kph: number
-  uv: number
-  short_rad: number
-  diff_rad: number
-  dni: number
-  gti: number
+export type Coord = {
+  lat: number
+  lon: number
+}
+
+export type DailyTemps = {
+  [date: string]: DailyTemp
+}
+
+export type DailyTemp = {
+  min: number
+  max: number
+  icon: string
+  bestHourDiff: number
 }
