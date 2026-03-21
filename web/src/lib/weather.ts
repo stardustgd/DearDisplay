@@ -35,7 +35,9 @@ export function getForecast(forecastData: ForecastItem[]) {
     const hour = Number(time.split(':')[0])
     const diffFromNoon = Math.abs(hour - 12)
 
-    if (!forecast[date]) {
+    const existing = forecast[date]
+
+    if (!existing) {
       forecast[date] = {
         date,
         min: entry.main.temp_min,
@@ -47,7 +49,7 @@ export function getForecast(forecastData: ForecastItem[]) {
       forecast[date].min = Math.min(forecast[date].min, entry.main.temp_min)
       forecast[date].max = Math.max(forecast[date].max, entry.main.temp_max)
 
-      if (diffFromNoon < forecast[date].bestHourDiff) {
+      if (existing.bestHourDiff && diffFromNoon < existing.bestHourDiff) {
         forecast[date].icon = entry.weather[0].icon
         forecast[date].bestHourDiff = diffFromNoon
       }
