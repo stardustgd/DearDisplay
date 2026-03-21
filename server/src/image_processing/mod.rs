@@ -10,7 +10,13 @@ pub fn image_to_bin(image_bytes: &[u8]) -> Result<Vec<u8>, ImageError> {
 
     let mut grayscale_image = image.to_luma8();
 
-    image::imageops::dither(&mut grayscale_image, &BiLevel);
+    // image::imageops::dither(&mut grayscale_image, &BiLevel);
+
+    // Binary threshold
+    for pixel in grayscale_image.pixels_mut() {
+        let luma = pixel[0];
+        pixel[0] = if luma > 128 { 255 } else { 0 };
+    }
 
     // Write to fs for debugging
     bmp_to_fs(&grayscale_image)?;
