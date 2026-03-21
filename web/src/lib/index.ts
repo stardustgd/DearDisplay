@@ -1,23 +1,22 @@
 import { DailyTemps, ForecastItem } from '@/types'
 
-const days = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday']
-const months = [
-  'January',
-  'February',
-  'March',
-  'April',
-  'May',
-  'June',
-  'July',
-  'August',
-  'September',
-  'October',
-  'November',
-  'December',
-]
-
 export function getWeatherIcon(icon: string) {
   return `http://openweathermap.org/img/w/${icon}.png`
+}
+
+// Takes a string "2026-03-26" and returns a formatted date, as well as the day of the week
+export function formatDate(date: string) {
+  const d = new Date(date)
+
+  return {
+    formattedDate: d.toLocaleDateString('en-US', {
+      month: 'short',
+      day: 'numeric',
+    }),
+    dayString: d.toLocaleDateString('en-US', {
+      weekday: 'short',
+    }),
+  }
 }
 
 export function getForecast(forecastData: ForecastItem[]) {

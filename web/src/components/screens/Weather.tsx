@@ -1,6 +1,6 @@
 import { CurrentWeather, GeocodingResponse, Geocoding, WeatherResponse, DailyTemp } from '@/types'
 import Image from 'next/image'
-import { getForecast, getWeatherIcon } from '@/lib'
+import { formatDate, getForecast, getWeatherIcon } from '@/lib'
 
 type WeatherMainProps = {
   location: Geocoding
@@ -49,14 +49,7 @@ function WeatherFooter({ data }: WeatherFooterProps) {
 }
 
 function WeatherCard({ data }: WeatherCardProps) {
-  const date = new Date(data.date)
-  const formattedDate = date.toLocaleDateString('en-US', {
-    month: 'short',
-    day: 'numeric',
-  })
-  const dayString = date.toLocaleDateString('en-US', {
-    weekday: 'short',
-  })
+  const { formattedDate, dayString } = formatDate(data.date)
 
   return (
     <div className="flex flex-col w-full">
