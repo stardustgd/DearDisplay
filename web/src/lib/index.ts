@@ -30,6 +30,7 @@ export function getForecast(forecastData: ForecastItem[]) {
 
     if (!forecast[date]) {
       forecast[date] = {
+        date,
         min: entry.main.temp_min,
         max: entry.main.temp_max,
         icon: entry.weather[0].icon,

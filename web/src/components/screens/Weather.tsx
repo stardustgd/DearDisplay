@@ -49,7 +49,6 @@ function WeatherFooter({ data }: WeatherFooterProps) {
 }
 
 function WeatherCard({ data }: WeatherCardProps) {
-  // TODO: fix the types here
   const date = new Date(data.date)
   const formattedDate = date.toLocaleDateString('en-US', {
     month: 'short',
@@ -100,8 +99,6 @@ export default async function Weather() {
   )
 
   const weatherForecast: WeatherResponse = await weatherForecastData.json()
-
-  console.log(weatherForecast.list)
   const forecast = getForecast(weatherForecast.list)
 
   return (

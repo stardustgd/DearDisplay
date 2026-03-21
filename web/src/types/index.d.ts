@@ -105,8 +105,9 @@ export type DailyTemps = {
 }
 
 export type DailyTemp = {
+  date: string
   min: number
   max: number
   icon: string
-  bestHourDiff: number
+  bestHourDiff?: number
 }
