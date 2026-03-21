@@ -1,6 +1,7 @@
-import { CurrentWeather, GeocodingResponse, Geocoding, WeatherResponse, DailyTemp } from '@/types'
+import { CurrentWeather, Geocoding, DailyTemp } from '@/types'
 import Image from 'next/image'
-import { formatDate, getForecast, getWeatherIcon } from '@/lib'
+import { formatDate, getWeatherIcon } from '@/lib'
+import { getWeatherData } from '@/lib/weather'
 
 type WeatherMainProps = {
   location: Geocoding
@@ -37,8 +38,6 @@ function WeatherMain({ location, data }: WeatherMainProps) {
 
 // Footer of the weather component, to show weather for the next 5 days
 function WeatherFooter({ data }: WeatherFooterProps) {
-  console.log(data)
-
   return (
     <div className="flex flex-row w-full">
       {data.map((day: DailyTemp, index) => (
@@ -75,28 +74,11 @@ function WeatherCard({ data }: WeatherCardProps) {
 }
 
 export default async function Weather() {
-  const geocodingData = await fetch(
-    `http://api.openweathermap.org/geo/1.0/direct?q=${process.env.WEATHER_Q}&appid=${process.env.WEATHER_API_KEY}`
-  )
-  const geocoding: GeocodingResponse = await geocodingData.json()
-  const { lat, lon } = geocoding[0]
-
-  const currWeatherData = await fetch(
-    `http://api.openweathermap.org/data/2.5/weather?lat=${lat}&lon=${lon}&appid=${process.env.WEATHER_API_KEY}&units=imperial`
-  )
-
-  const currentWeather = await currWeatherData.json()
-
-  const weatherForecastData = await fetch(
-    `https://api.openweathermap.org/data/2.5/forecast?lat=${lat}&lon=${lon}&appid=${process.env.WEATHER_API_KEY}&units=imperial`
-  )
-
-  const weatherForecast: WeatherResponse = await weatherForecastData.json()
-  const forecast = getForecast(weatherForecast.list)
+  const { location, currentWeather, forecast } = await getWeatherData()
 
   return (
     <div className="flex flex-col w-full h-full gap-8 m-6">
-      <WeatherMain location={geocoding[0]} data={currentWeather} />
+      <WeatherMain location={location} data={currentWeather} />
       <WeatherFooter data={forecast} />
     </div>
   )
