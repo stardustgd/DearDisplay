@@ -1,35 +1,36 @@
-import { WeatherResponse, Location, CurrentWeather, ForecastDay } from '@/types'
+import { CurrentWeather, Geocoding, DailyTemp } from '@/types'
 import Image from 'next/image'
-import { epochToDateString, getWeatherIcon } from '@/lib'
+import { formatDate, getWeatherIcon } from '@/lib'
+import { getWeatherData } from '@/lib/weather'
 
 type WeatherMainProps = {
-  location: Location
+  location: Geocoding
   data: CurrentWeather
 }
 
 type WeatherFooterProps = {
-  data: ForecastDay[]
+  data: DailyTemp[]
 }
 
 type WeatherCardProps = {
-  data: ForecastDay
+  data: DailyTemp
 }
 
 // Main content of the weather component
 function WeatherMain({ location, data }: WeatherMainProps) {
-  const condition = data.condition
+  const condition = data.weather[0]
 
   return (
     <div className="flex flex-row">
       <div className="flex w-1/4 items-center">
-        <Image src={getWeatherIcon(condition.icon)} alt={condition.text} width={128} height={128} />
+        <Image src={getWeatherIcon(condition.icon)} alt={condition.description} width={128} height={128} />
       </div>
       <div className="w-1/2 flex flex-col items-center">
-        <h1 className="text-6xl">{data.temp_f}°</h1>
+        <h1 className="text-6xl">{Math.round(data.main.temp)}°</h1>
         <h2 className="text-3xl">
-          {location.name}, {location.region}
+          {location.name}, {location.state}
         </h2>
-        <h3 className="text-xl">{data.condition.text}</h3>
+        <h3 className="text-xl">{condition.main}</h3>
       </div>
     </div>
   )
@@ -39,7 +40,7 @@ function WeatherMain({ location, data }: WeatherMainProps) {
 function WeatherFooter({ data }: WeatherFooterProps) {
   return (
     <div className="flex flex-row w-full">
-      {data.slice(1).map((day: ForecastDay, index) => (
+      {data.map((day: DailyTemp, index) => (
         <WeatherCard data={day} key={index} />
       ))}
     </div>
@@ -47,28 +48,25 @@ function WeatherFooter({ data }: WeatherFooterProps) {
 }
 
 function WeatherCard({ data }: WeatherCardProps) {
-  const condition = data.day.condition
-  const date = epochToDateString(data.date_epoch)
+  const { formattedDate, dayString } = formatDate(data.date)
 
   return (
     <div className="flex flex-col w-full">
       <div className="flex flex-row">
         <div className="flex w-1/4 items-center">
-          <Image src={getWeatherIcon(condition.icon)} alt={condition.text} width={128} height={128} />
+          <Image src={getWeatherIcon(data.icon)} alt={data.icon} width={128} height={128} />
         </div>
         <div className="w-1/2 flex flex-col items-center">
-          <h1 className="text-lg font-bold">{date.dayString}</h1>
-          <h2 className="text-md">
-            {date.month} {date.day}
-          </h2>
+          <h1 className="text-lg font-bold">{dayString}</h1>
+          <h2 className="text-md">{formattedDate}</h2>
         </div>
       </div>
       <div className="flex flex-row gap-2 w-full">
         <h1>
-          <b>H:</b> {Math.round(data.day.maxtemp_f)}°
+          <b>H:</b> {Math.round(data.max)}°
         </h1>
         <h1>
-          <b>L:</b> {Math.round(data.day.mintemp_f)}°
+          <b>L:</b> {Math.round(data.min)}°
         </h1>
       </div>
     </div>
@@ -76,15 +74,12 @@ function WeatherCard({ data }: WeatherCardProps) {
 }
 
 export default async function Weather() {
-  const data = await fetch(
-    `http://api.weatherapi.com/v1/forecast.json?key=${process.env.WEATHER_API_KEY}&q=${process.env.WEATHER_Q}&days=6`
-  )
-  const weather: WeatherResponse = await data.json()
+  const { location, currentWeather, forecast } = await getWeatherData()
 
   return (
     <div className="flex flex-col w-full h-full gap-8 m-6">
-      <WeatherMain location={weather.location} data={weather.current} />
-      <WeatherFooter data={weather.forecast.forecastday} />
+      <WeatherMain location={location} data={currentWeather} />
+      <WeatherFooter data={forecast} />
     </div>
   )
 }
