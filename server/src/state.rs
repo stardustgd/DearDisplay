@@ -19,8 +19,14 @@ pub struct App {
 
 impl App {
     pub async fn frame(&self) -> layout::Frame {
+        let message = self.message.read().await.clone();
+        layout::render(&self.slots, &self.data(message).await)
+    }
+
+    /// Everything the widgets need, with `message` as the message.
+    pub async fn data(&self, message: String) -> Data {
         let now = chrono::Utc::now().with_timezone(&self.timezone);
-        let data = Data {
+        Data {
             date: now.format("%A, %B %-d").to_string(),
             weather: self
                 .weather
@@ -29,8 +35,7 @@ impl App {
                 .as_ref()
                 .filter(|(_, fetched)| fetched.elapsed() < MAX_AGE)
                 .map(|(w, _)| w.clone()),
-            message: self.message.read().await.clone(),
-        };
-        layout::render(&self.slots, &data)
+            message,
+        }
     }
 }

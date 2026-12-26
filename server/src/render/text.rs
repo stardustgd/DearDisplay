@@ -27,7 +27,7 @@ pub fn plain(s: &str) -> String {
         .replace('\u{2026}', "...")
 }
 
-fn width(font: &FontRenderer, s: &str) -> u32 {
+pub fn width(font: &FontRenderer, s: &str) -> u32 {
     font.get_rendered_dimensions(s, Point::zero(), VerticalPosition::Top)
         .ok()
         .and_then(|d| d.bounding_box)

@@ -50,3 +50,10 @@ pub fn render(slots: &[Slot], data: &Data) -> Frame {
     }
     canvas
 }
+
+pub fn fits(slots: &[Slot], data: &Data) -> bool {
+    slots.iter().all(|s| {
+        let area = Rectangle::new(Point::new(s.x, s.y), Size::new(s.w, s.h));
+        s.kind.widget().fits(data, area)
+    })
+}

@@ -9,6 +9,11 @@ pub type Target<'a> = Clipped<'a, Canvas>;
 pub trait Widget {
     /// Draw inside `area`. Anything outside it is clipped.
     fn render(&self, data: &Data, area: Rectangle, t: &mut Target);
+
+    /// False if some content would be cut off in `area`.
+    fn fits(&self, _data: &Data, _area: Rectangle) -> bool {
+        true
+    }
 }
 
 const BIG: FontRenderer = FontRenderer::new::<fonts::u8g2_font_logisoso62_tn>()
@@ -57,17 +62,31 @@ impl Widget for Weather {
 #[derive(serde::Deserialize)]
 pub struct Message;
 
-impl Widget for Message {
-    fn render(&self, data: &Data, area: Rectangle, t: &mut Target) {
-        const LINE: i32 = 34;
+const LINE: i32 = 34;
+
+impl Message {
+    /// The wrapped lines, and how many of them `area` has room for.
+    fn lines(data: &Data, area: Rectangle) -> (Vec<String>, usize) {
         let message = text::plain(&data.message);
         let lines = text::wrap(&BODY, &message, area.size.width.saturating_sub(32));
-        let fits = (area.size.height as i32 / LINE).max(0) as usize;
-        let shown = lines.len().min(fits);
+        (lines, (area.size.height as i32 / LINE).max(0) as usize)
+    }
+}
+
+impl Widget for Message {
+    fn render(&self, data: &Data, area: Rectangle, t: &mut Target) {
+        let (lines, room) = Self::lines(data, area);
+        let shown = lines.len().min(room);
         let mut y = (area.size.height as i32 - shown as i32 * LINE) / 2;
         for line in &lines[..shown] {
             text::centered(&BODY, line, top_center(area, y), t);
             y += LINE;
         }
+    }
+
+    fn fits(&self, data: &Data, area: Rectangle) -> bool {
+        let (lines, room) = Self::lines(data, area);
+        // A single very long word can also overflow sideways.
+        lines.len() <= room && lines.iter().all(|l| text::width(&BODY, l) <= area.size.width)
     }
 }
