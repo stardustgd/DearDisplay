@@ -6,6 +6,7 @@ pub struct Data {
     pub message: String,
 }
 
+#[derive(Clone)]
 pub struct Weather {
     pub place: String,
     pub temp: i32,
@@ -13,6 +14,7 @@ pub struct Weather {
     pub days: Vec<Day>,
 }
 
+#[derive(Clone)]
 pub struct Day {
     pub name: String,
     pub high: i32,
