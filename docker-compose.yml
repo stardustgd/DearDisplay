@@ -1,9 +1,4 @@
 services:
-  web:
-    build: ./web
-    ports:
-      - "3000:3000"
-
   server:
     build: ./server
     restart: unless-stopped
@@ -20,16 +15,3 @@ services:
       - OPEN_METEO_URL=${OPEN_METEO_URL:-}
     volumes:
       - ./data:/usr/src/app/data
-
-  chromium:
-    image: browserless/chrome:latest
-    ports:
-      - "3001:3000"
-    environment:
-      - MAX_CONCURRENT_SESSIONS=5
-      - PREBOOT_CHROME=true
-      - XDG_CONFIG_HOME=/tmp/.chromium-config
-      - XDG_CACHE_HOME=/tmp/.chromium-cache
-      - TZ=America/Los_Angeles
-    tmpfs:
-      - /tmp:rw,size=1g
