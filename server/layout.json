@@ -1,0 +1,5 @@
+[
+  { "type": "date",    "x": 0,  "y": 0,   "w": 800, "h": 56 },
+  { "type": "weather", "x": 16, "y": 60,  "w": 768, "h": 270, "border": true },
+  { "type": "message", "x": 16, "y": 344, "w": 768, "h": 120, "border": true }
+]

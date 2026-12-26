@@ -3,3 +3,6 @@
 *.bin
 *.png
 *.bmp
+
+data/
+.env

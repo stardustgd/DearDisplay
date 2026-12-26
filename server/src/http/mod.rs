@@ -1,2 +1,2 @@
-pub mod display;
-pub mod screenshot;
+pub mod admin;
+pub mod device;
