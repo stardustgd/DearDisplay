@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DearDisplay</title>
+<style>
+  :root { color-scheme: light dark; font: 16px system-ui, sans-serif; }
+  body { max-width: 34rem; margin: 0 auto; padding: 1rem; }
+  img { width: 100%; border: 1px solid #888; border-radius: 4px; background: #fff; }
+  textarea, button { box-sizing: border-box; width: 100%; font: inherit; border-radius: 8px; }
+  textarea { padding: .75rem; }
+  button { padding: .8rem; margin-top: .5rem; }
+  #status { min-height: 3em; }
+</style>
+<h1>DearDisplay</h1>
+<img id="preview" alt="Preview of the display">
+<p><label for="message">Message</label></p>
+<textarea id="message" rows="4" maxlength="1000" disabled></textarea>
+<button id="send" disabled>Send</button>
+<p id="status" role="status"></p>
+<script>
+const $ = (id) => document.getElementById(id);
+const box = $("message"), send = $("send"), status = $("status");
+let timer, latest = 0;
+
+// The fonts cover Latin-1; the server converts curly punctuation.
+const unsupported = (s) => /[^\x00-\xff\u2018\u2019\u201c\u201d\u2013\u2014\u2026]/.test(s);
+
+async function preview() {
+  const id = ++latest;
+  send.disabled = true;
+  try {
+    const res = await fetch("/api/preview", { method: "POST", body: box.value });
+    if (!res.ok) throw new Error(res.status);
+    const png = await res.blob();
+    if (id !== latest) return; // a newer draft is on its way
+    URL.revokeObjectURL($("preview").src);
+    $("preview").src = URL.createObjectURL(png);
+    const fits = res.headers.get("x-message-fits") === "true";
+    status.textContent = [
+      fits ? "" : "Too long: shorten it so nothing is cut off.",
+      unsupported(box.value) ? "Emoji and some characters will not show." : "",
+    ].join(" ").trim();
+    send.disabled = !fits;
+  } catch {
+    if (id === latest) status.textContent = "Could not load the preview.";
+  }
+}
+
+box.addEventListener("input", () => {
+  send.disabled = true;
+  latest++;
+  clearTimeout(timer);
+  timer = setTimeout(preview, 400);
+});
+
+send.addEventListener("click", async () => {
+  send.disabled = true;
+  try {
+    const res = await fetch("/api/message", { method: "PUT", body: box.value });
+    if (!res.ok) throw new Error(res.status);
+    status.textContent = "Saved. The display picks it up at its next check.";
+  } catch {
+    status.textContent = "Not saved. Try again.";
+  }
+  send.disabled = false;
+});
+
+(async () => {
+  try {
+    const res = await fetch("/api/message");
+    if (!res.ok) throw new Error(res.status);
+    box.value = await res.text();
+    box.disabled = false;
+    preview();
+  } catch {
+    status.textContent = "Could not reach the server. Reload to retry.";
+  }
+})();
+</script>
+</html>

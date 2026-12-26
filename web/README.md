@@ -1,1 +1,0 @@
-# DearDisplay Frontend

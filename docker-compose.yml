@@ -1,28 +1,17 @@
 services:
-  web:
-    build: ./web
-    ports:
-      - "3000:3000"
-
   server:
     build: ./server
+    restart: unless-stopped
     ports:
       - "4000:4000"
+      - "127.0.0.1:4001:4001"
     environment:
-      - RUST_LOG=debug
-    depends_on:
-      - chromium
-      - web
-
-  chromium:
-    image: browserless/chrome:latest
-    ports:
-      - "3001:3000"
-    environment:
-      - MAX_CONCURRENT_SESSIONS=5
-      - PREBOOT_CHROME=true
-      - XDG_CONFIG_HOME=/tmp/.chromium-config
-      - XDG_CACHE_HOME=/tmp/.chromium-cache
-      - TZ=America/Los_Angeles
-    tmpfs:
-      - /tmp:rw,size=1g
+      - RUST_LOG=${RUST_LOG:-info}
+      - DEVICE_TOKEN=${DEVICE_TOKEN:-}
+      - LATITUDE=${LATITUDE:-34.05}
+      - LONGITUDE=${LONGITUDE:--118.24}
+      - PLACE_NAME=${PLACE_NAME:-Los Angeles, CA}
+      - TIMEZONE=${TIMEZONE:-America/Los_Angeles}
+      - OPEN_METEO_URL=${OPEN_METEO_URL:-}
+    volumes:
+      - ./data:/usr/src/app/data
